@@ -13,6 +13,8 @@ struct node{
 
 struct graph{
 	struct node* node_array;
+	int graph_size;
+	int graph_total_edge_count;
 };
 
 #endif
