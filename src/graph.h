@@ -17,4 +17,7 @@ struct graph{
 	int graph_total_edge_count;
 };
 
+void graph_generator(struct graph* graph);
+
 #endif
+
