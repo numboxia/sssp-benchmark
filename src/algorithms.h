@@ -4,7 +4,7 @@
 struct array_based_memory{
 	int previous_node;
 	int distance_count;
-	int status;
+	int status; /*0 = unvisited, 1 = visited*/
 };
 
 #endif
