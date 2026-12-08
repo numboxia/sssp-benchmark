@@ -36,8 +36,8 @@ int find_shortest_path(struct graph* graph, struct node** node, struct array_bas
 	}
 
 	if(!(current_shortest_distance_index == -1)){
-		array_based_memory[*current_node_index].status = 1;
 		*current_node_index = current_shortest_distance_index;
+		array_based_memory[*current_node_index].status = 1;
 		*node = &(graph->node_array[*current_node_index]);
 	}
 	else{
@@ -56,7 +56,9 @@ void array_based_dijkstra(struct graph* graph, int destination_node_index){
 		array_based_memory[i].distance_count = INT_MAX;
 		array_based_memory[i].status = 0;
 	}
-	array_based_memory[0].distance_count = 0; /* a fix for an edge case */
+	/* a fix for an edge case */
+	array_based_memory[0].distance_count = 0; 
+	array_based_memory[0].status = 1;
 	
 	int current_distance = 0;
 	int ret = 0;
