@@ -17,6 +17,11 @@ struct graph{
 	int graph_total_edge_count;
 };
 
+struct min_heap_node{
+	int distance_count;
+	int graph_node_index;
+};
+
 void graph_generator(struct graph* graph);
 
 #endif
