@@ -46,14 +46,16 @@ int find_shortest_path(struct graph* graph, struct node** node, struct array_bas
 		}
 	}
 	else if(opt == 1){
-		if(!(min_heap_memory->size == 0)){
-			current_shortest_distance_index = min_heap_memory->min_heap_array[0].graph_node_index;
-			current_shortest_distance = min_heap_memory_pop(min_heap_memory);
-		}
-		else{
-			/* if min_heap_memory->size is 0, this means there is no way to go destination node 
-			 * we set *current_node_index = -1 because it will be passed to check_dijkstra_end_condition() */
-			*current_node_index = -1;
+		while(min_heap_memory->size > 0){
+			if(!(array_based_memory[min_heap_memory->min_heap_array[0].graph_node_index].status)){
+				current_shortest_distance_index = min_heap_memory->min_heap_array[0].graph_node_index;
+				current_shortest_distance = min_heap_memory_pop(min_heap_memory);
+				break;
+			}
+			else{
+				/* discarding extra value for a node that is already have the optimal distance from the root */
+				min_heap_memory_pop(min_heap_memory);
+			}
 		}
 	}
 
@@ -70,14 +72,19 @@ int find_shortest_path(struct graph* graph, struct node** node, struct array_bas
 
 void bellman_ford(struct graph* graph, struct array_based_memory* array_based_memory, int* memory_changed, int opt){
 	for(int i = 0;i < graph->graph_size && memory_changed;i++){
-		update_array_based_memory(array_based_memory, NULL, &(graph->node_array[i]), array_based_memory[i].distance_count, i, opt, memory_changed);
+		/* a simple optimization, array_based_memory[i].distance_count is INT_MAX/2 (it is used in place infinity)
+		 * update_array_based_memory() will change nothing since (INT_MAX/2 + something > INT_MAX/2) 
+		 * so we are skipping the node to stop unnecessary calculations */
+		if(array_based_memory[i].distance_count != INT_MAX/2){
+			update_array_based_memory(array_based_memory, NULL, &(graph->node_array[i]), array_based_memory[i].distance_count, i, opt, memory_changed);
+		}
 	}
 }
 
 /* opt = 0 for normal dijkstra */
 /* opt = 1 for min_heap assisted dijkstra */
 /* opt = 2 for bellman ford */
-void array_based_dijkstra(struct graph* graph, int destination_node_index, int opt){
+void algorithms(struct graph* graph, int destination_node_index, int opt){
 	struct node* current_node = &(graph->node_array[0]);
 	struct array_based_memory* array_based_memory = 
 		(struct array_based_memory*)malloc(sizeof(struct array_based_memory)*(graph->graph_size));
@@ -98,17 +105,30 @@ void array_based_dijkstra(struct graph* graph, int destination_node_index, int o
 	int ret = 0;
 	int* current_node_index = (int*)malloc(sizeof(int));
 	*current_node_index = 0;
+	/* entry point for both normal dijkstra and min-heap supported dijkstra */
 	while(!(ret = check_dijkstra_end_condition(destination_node_index, *current_node_index)) && (opt == 0 || opt == 1)){
 		update_array_based_memory(array_based_memory, min_heap_memory, current_node, current_distance, *current_node_index, opt, NULL);
 		current_distance = find_shortest_path(graph, &current_node, array_based_memory, min_heap_memory, current_node_index, opt);
 	}
-	while(opt == 2 && *memory_changed){
+	/* entry point for bellman_ford */
+	if(opt == 2){
+		int iteration = 0;
 		do{
 			*memory_changed = 0;
 			bellman_ford(graph, array_based_memory, memory_changed, opt);
-		}while(*memory_changed);
+			iteration++;
+		}while(*memory_changed && iteration < graph->graph_size-1);
+
+		if(*memory_changed){
+			*memory_changed = 0;
+			bellman_ford(graph, array_based_memory, memory_changed, opt);
+			if(*memory_changed){
+				ret = 3; /* Negative cycle has found */
+			}
+		}
 	}
 	free(array_based_memory);
+	free(min_heap_memory->min_heap_array);
 	free(min_heap_memory);
 	free(memory_changed);
 	free(current_node_index);
