@@ -5,6 +5,15 @@
 #include "graph.h"
 #include "min-heap.h"
 
+void reconstruct_shortest_path(struct array_based_memory* array_based_memory, int destination_node_index, int** shortest_path){
+	int count = 1;
+	(*shortest_path)[0] = destination_node_index;
+	for(int i = destination_node_index;  i != 0;  i = array_based_memory[i].previous_node){
+		*shortest_path = realloc(*shortest_path, ++count*4);
+		(*shortest_path)[count - 1] = array_based_memory[i].previous_node;
+	}
+}
+
 int check_dijkstra_end_condition(int destination_node_index, int current_node_index){
 	int ret = 0; /* continue loop */
 	if(current_node_index == -1){
@@ -127,6 +136,10 @@ void algorithms(struct graph* graph, int destination_node_index, int opt){
 			}
 		}
 	}
+	int** shortest_path; 
+	*shortest_path = calloc(1, sizeof(int));
+	reconstruct_shortest_path(array_based_memory, destination_node_index, shortest_path);
+
 	free(array_based_memory);
 	free(min_heap_memory->min_heap_array);
 	free(min_heap_memory);
