@@ -1,3 +1,6 @@
+#include <bits/time.h>
+#define _POSIX_C_SOURCE 199309L
+#include <time.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -93,7 +96,11 @@ void bellman_ford(struct graph* graph, struct array_based_memory* array_based_me
 /* opt = 0 for normal dijkstra */
 /* opt = 1 for min_heap assisted dijkstra */
 /* opt = 2 for bellman ford */
-void algorithms(struct graph* graph, int destination_node_index, int opt){
+struct results algorithms(struct graph* graph, int destination_node_index, int opt){
+	struct results results = {0};
+	struct timespec *start, *end;
+	start = calloc(1, sizeof(struct timespec));
+	end = calloc(1, sizeof(struct timespec));
 	struct node* current_node = &(graph->node_array[0]);
 	struct array_based_memory* array_based_memory = 
 		(struct array_based_memory*)malloc(sizeof(struct array_based_memory)*(graph->graph_size));
@@ -114,14 +121,21 @@ void algorithms(struct graph* graph, int destination_node_index, int opt){
 	int ret = 0;
 	int* current_node_index = (int*)malloc(sizeof(int));
 	*current_node_index = 0;
+
 	/* entry point for both normal dijkstra and min-heap supported dijkstra */
-	while(!(ret = check_dijkstra_end_condition(destination_node_index, *current_node_index)) && (opt == 0 || opt == 1)){
-		update_array_based_memory(array_based_memory, min_heap_memory, current_node, current_distance, *current_node_index, opt, NULL);
-		current_distance = find_shortest_path(graph, &current_node, array_based_memory, min_heap_memory, current_node_index, opt);
+	if(opt == 0 || opt == 1){
+		clock_gettime(CLOCK_MONOTONIC, start);
+		while(!(ret = check_dijkstra_end_condition(destination_node_index, *current_node_index))){
+			update_array_based_memory(array_based_memory, min_heap_memory, current_node, current_distance, *current_node_index, opt, NULL);
+			current_distance = find_shortest_path(graph, &current_node, array_based_memory, min_heap_memory, current_node_index, opt);
+		}
+		clock_gettime(CLOCK_MONOTONIC, end);
 	}
+
 	/* entry point for bellman_ford */
 	if(opt == 2){
 		int iteration = 0;
+		clock_gettime(CLOCK_MONOTONIC, start);
 		do{
 			*memory_changed = 0;
 			bellman_ford(graph, array_based_memory, memory_changed, opt);
@@ -135,14 +149,21 @@ void algorithms(struct graph* graph, int destination_node_index, int opt){
 				ret = 3; /* Negative cycle has found */
 			}
 		}
+		clock_gettime(CLOCK_MONOTONIC, end);
 	}
+
 	int** shortest_path; 
 	*shortest_path = calloc(1, sizeof(int));
 	reconstruct_shortest_path(array_based_memory, destination_node_index, shortest_path);
+	results.shortest_path = shortest_path;
+	results.shortest_distance = current_distance;
+	results.time_cost_n = (end->tv_sec - start->tv_sec)*1000000000LL + (end->tv_nsec - start->tv_nsec);
 
 	free(array_based_memory);
 	free(min_heap_memory->min_heap_array);
 	free(min_heap_memory);
 	free(memory_changed);
 	free(current_node_index);
+
+	return results;
 }

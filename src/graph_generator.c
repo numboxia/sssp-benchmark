@@ -25,7 +25,13 @@ void create_edge(struct node* node, int next_node){
 }
 
 void graph_generator(struct graph* graph){
-	int remaining_edge_count = graph->graph_total_edge_count;
+	int remaining_edge_count = 0;
+	if(GRAPH_DENSITY){ /* GRAPH_DENSITY = 1 means sparse graph */
+		remaining_edge_count = 4*VERTEX_COUNT;
+	}
+	else{
+		remaining_edge_count = (VERTEX_COUNT**2)/4;
+	}
 	graph->node_array = (struct node*)calloc(graph->graph_size, sizeof(struct node));
 	
 	/*Creating a backbone, meaning linking every node for the first time.*/
