@@ -1,12 +1,11 @@
-#include <bits/time.h>
 #define _POSIX_C_SOURCE 199309L
 #include <time.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include "algorithms.h"
-#include "graph.h"
-#include "min-heap.h"
+#include "../include/algorithms.h"
+#include "../include/graph.h"
+#include "../include/min-heap.h"
 
 void reconstruct_shortest_path(struct array_based_memory* array_based_memory, int destination_node_index, int** shortest_path){
 	int count = 1;
@@ -152,11 +151,11 @@ struct results algorithms(struct graph* graph, int destination_node_index, int o
 		clock_gettime(CLOCK_MONOTONIC, end);
 	}
 
-	int** shortest_path; 
+	int** shortest_path = calloc(1, sizeof(int*)); 
 	*shortest_path = calloc(1, sizeof(int));
 	reconstruct_shortest_path(array_based_memory, destination_node_index, shortest_path);
 	results.shortest_path = shortest_path;
-	results.shortest_distance = current_distance;
+	results.shortest_distance = array_based_memory[destination_node_index].distance_count;
 	results.time_cost_n = (end->tv_sec - start->tv_sec)*1000000000LL + (end->tv_nsec - start->tv_nsec);
 
 	free(array_based_memory);

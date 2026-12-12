@@ -1,6 +1,6 @@
 #include <stdlib.h>
-#include "min-heap.h"
-#include "algorithms.h"
+#include "../include/min-heap.h"
+#include "../include/algorithms.h"
 
 void reheap_up(struct min_heap_memory* min_heap_memory){
 	struct min_heap_node temp_node;

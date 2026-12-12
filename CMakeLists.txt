@@ -10,9 +10,15 @@ add_compile_options(-Wall -Wextra)
 add_executable(sssp_benchmark
     src/main.c
     src/graph_generator.c
+	src/algorithms.c
+	src/min-heap.c
+	src/reporter.c
 )
 
-target_compile_definitions(sssp_benchmark PRIVATE
-    VERTEX_COUNT=1000
-    DENSITY=0.25
+add_compile_definitions(
+	VERTEX_COUNT=${VERTEX_COUNT}
+	GRAPH_DENSITY=${GRAPH_DENSITY} # 0 = dense, 1 = sparse
+	DESTINATION_NODE=${DESTINATION_NODE}
+	GRAPH_GENERATOR_OPTION=${GRAPH_GENERATOR_OPTION} # 0 = random generator, 1 = real life street example, 2 = graph with negative weights
 )
+

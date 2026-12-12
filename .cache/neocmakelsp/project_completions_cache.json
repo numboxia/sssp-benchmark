@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-12T23:54:05.503624955+03:00",
+  "data": {
+    "/home/ahmetnuman/Documents/Okul_Yedek/Algoritma_Analiz/Proje/sssp-benchmark/CMakeLists.txt": [
+      {
+        "label": "CMAKE_C_STANDARD",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /home/ahmetnuman/Documents/Okul_Yedek/Algoritma_Analiz/Proje/sssp-benchmark/CMakeLists.txt"
+      },
+      {
+        "label": "CMAKE_C_STANDARD_REQUIRED",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /home/ahmetnuman/Documents/Okul_Yedek/Algoritma_Analiz/Proje/sssp-benchmark/CMakeLists.txt"
+      },
+      {
+        "label": "CMAKE_EXPORT_COMPILE_COMMANDS",
+        "kind": 12,
+        "detail": "Value",
+        "documentation": "defined variable\nfrom: /home/ahmetnuman/Documents/Okul_Yedek/Algoritma_Analiz/Proje/sssp-benchmark/CMakeLists.txt"
+      }
+    ]
+  }
+}

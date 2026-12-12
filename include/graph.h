@@ -14,7 +14,6 @@ struct node{
 struct graph{
 	struct node* node_array;
 	int graph_size;
-	int graph_total_edge_count;
 };
 
 struct min_heap_node{
@@ -23,6 +22,8 @@ struct min_heap_node{
 };
 
 void graph_generator(struct graph* graph);
+
+void campus_graph_generator(struct graph* graph);
 
 #endif
 
